@@ -4,7 +4,8 @@ export type LessonId =
   | 'bait'
   | 'current-lab'
   | 'knots'
-  | 'tackle-box';
+  | 'tackle-box'
+  | 'sonar';
 
 export interface LessonMeta {
   id: LessonId;
@@ -30,12 +31,12 @@ export const LESSONS: LessonMeta[] = [
   {
     id: 'gear',
     number: '02',
-    title: '装备怎么选不踩坑',
-    shortTitle: '装备拆解',
-    subtitle: '船钓黄鱼主力套装 · 防波堤岸钓套装 · 台钓对比 3D 爆炸视图',
+    title: '5 大钓组实验室与拆解',
+    shortTitle: '钓组实验室',
+    subtitle: '船钓串钩 · 岸钓天平 · 路亚 · 浮游矶钓 · 台钓 3D 爆炸视图',
     badge: '海钓黄鱼',
     keyTakeaway:
-      '船钓黄鱼讲究“短、轻、竿尖灵敏”：1.8~2.4米船竿 + 2500~3000纺车轮或计数轮 + PE主线 + 碳前导 + 成品3钩串钩 + 水滴铅坠。',
+      '船钓黄鱼讲究“短、轻、竿尖灵敏”：1.8~2.4米船竿 + 2500~3000纺车轮或计数轮 + PE主线 + 碳前导 + 成品3钩串钩 + 水滴铅坠；岸边礁石与追击掠食鱼则分别对应浮游矶钓与路亚。',
   },
   {
     id: 'bait',
@@ -60,12 +61,12 @@ export const LESSONS: LessonMeta[] = [
   {
     id: 'knots',
     number: '05',
-    title: '4 种高频绑结 3D 慢放',
+    title: '5 种高频绑结 3D 慢放',
     shortTitle: '3D 绑结',
-    subtitle: 'PE接碳前导、绑八字环、串钩分支防缠、绑鱼钩——360°拖动逐帧看',
+    subtitle: '电车结、克林奇结、帕洛玛结、串钩分支、绑钩——支持步进对齐视角',
     badge: '高频实操',
     keyTakeaway:
-      '海钓用 PE 主线必须接一段 1~2 米透明碳素前导线（防礁石磨断和隐蔽），学会电车结和克林奇结就能应付 90% 的出海场景。',
+      '海钓用 PE 主线必须接一段 1~2 米透明碳素前导线（防礁石磨断和隐蔽），学会电车结、帕洛玛结和克林奇结就能应付 95% 的出海场景。',
   },
   {
     id: 'tackle-box',
@@ -77,9 +78,20 @@ export const LESSONS: LessonMeta[] = [
     keyTakeaway:
       '船钓最容易忽略的是：备用不同克重的铅坠和成品串钩（挂底备胎）、保温箱+冰袋（黄鱼出水易腐）、控鱼器/摘钩器（防被鱼鳍扎手）、晕船贴和防滑鞋。',
   },
+  {
+    id: 'sonar',
+    number: '07',
+    title: '探鱼器声呐模拟器',
+    shortTitle: '探鱼器',
+    subtitle: '左看真实海底 3D 场景，右看实时声呐屏：一秒读懂鱼群弧线与礁石底',
+    badge: '船钓进阶',
+    keyTakeaway:
+      '探鱼器上经典的“倒月牙弧线（Fish Arch）”并不是鱼真的弯着游，而是鱼穿过扇形声呐波束锥时“远→近→远”的距离变化；底线发红加粗代表硬礁石，既藏大鱼也最容易挂底！',
+  },
 ];
 
-export type GearKitId = 'boat' | 'shore' | 'tai';
+export type TacklePresetId = 'boat' | 'shore' | 'tai';
+export type GearKitId = 'boat' | 'shore' | 'lure' | 'iso' | 'tai';
 
 export interface GearPartItem {
   id: string;
@@ -250,6 +262,103 @@ export const GEAR_KITS: Record<
       },
     ],
   },
+  lure: {
+    label: '🎯 路亚钓组（假饵搜鱼）',
+    tag: '不沾腥饵 · 干净酷炫',
+    summary:
+      '路亚不挂真鱼饵，靠收线和抽竿让塑料/金属假饵在水下扭动，模仿受伤小鱼吸引海鲈、大口黑鲈、马鲛等掠食鱼咬钩。',
+    parts: [
+      {
+        id: 'lure-rod',
+        name: '直柄路亚竿（L / ML / M 调性）',
+        spec: '长度 2.1m ~ 2.4m · 硬度 ML（中等偏软最万金油）',
+        role: '整天反复抛投上百次，竿子必须极轻且弹性干脆，方便精准甩出 5~20 克假饵。',
+        buyTip: '海边泛用路亚选 2.13~2.4m ML 调直柄竿，比枪柄水滴轮入门更不容易炸线。',
+        focusPos: [-0.95, 0.95, 0],
+        explodeOffset: [-0.55, 0.25, 0],
+      },
+      {
+        id: 'lure-reel',
+        name: '浅线杯纺车轮',
+        spec: '2500 ~ 3000 型（高齿比 6.0:1 以上收线更快）',
+        role: '快速把假饵摇回来制造游姿，顶部卸力旋钮在中大鱼时自动放线保护细线不断。',
+        buyTip: '把卸力拧到“用手用力拉线能顺滑出线、但不会松垮”的状态。',
+        focusPos: [-1.25, 0.55, 0.15],
+        explodeOffset: [-0.65, -0.35, 0.3],
+      },
+      {
+        id: 'lure-leader',
+        name: 'PE 线 + 碳素前导 + 别针',
+        spec: '1.0~1.5号 PE + 3~4号碳前导 + 路亚快拆别针',
+        role: '细 PE 保证甩得够远、信号不衰减；前端接一段耐磨碳线并用别针实现“10 秒换假饵”。',
+        buyTip: '直接绑别针用上面第 5 课的“帕洛玛结”，几乎不会滑脱！',
+        focusPos: [0.22, 0.35, 0],
+        explodeOffset: [0.3, 0.15, 0.15],
+      },
+      {
+        id: 'lure-baits',
+        name: '三大核心假饵（米诺 / 铁板 / 铅头软虫）',
+        spec: '米诺 7~10g · 金属铁板 10~20g · T尾软虫 5~10g',
+        role: '米诺靠前嘴透明压舌板潜入中层摆尾；铁板甩最远全泳层闪光诱鱼；软虫贴底跳跃仿小虾小鱼。',
+        buyTip: '新手先买 2 个金属亮片/小铁板和几条白色 T 尾软虫+铅头钩，挂底丢了不心疼！',
+        focusPos: [0.35, -0.65, 0],
+        explodeOffset: [0.45, -0.35, 0.2],
+      },
+    ],
+  },
+  iso: {
+    label: '🌊 浮游矶钓（礁石顺流）',
+    tag: '海边防波堤/礁石高阶乐趣',
+    summary:
+      '面对海边防波堤和礁石带，用带孔的阿波浮漂顺着海流飘进鱼窝，结合“水中漂”把钩饵送到半水或接近底部，专攻黑鲷、黄鱼和海鲫。',
+    parts: [
+      {
+        id: 'iso-rod',
+        name: '长柄矶钓竿 + 纺车轮',
+        spec: '长度 4.5m ~ 5.3m（1.5号~2号）+ 2500型手刹/纺车轮',
+        role: '长竿身能架过面前乱石把线控在海面上，防鱼线被岸边海浪和礁石割断。',
+        buyTip: '防波堤随缘玩选 4.5 米 1.5 号矶竿最轻巧，比 5.3 米省力得多。',
+        focusPos: [-1.0, 1.0, 0],
+        explodeOffset: [-0.55, 0.25, 0],
+      },
+      {
+        id: 'iso-stopper',
+        name: '棉线结 + 半圆挡豆',
+        spec: '亮色棉线结（可穿过矶竿细导环）+ 挡豆',
+        role: '因为矶钓要钓 3~8 米深，普通太空豆过不去细导环，必须用软棉线结来定位阿波停在几米水深！',
+        buyTip: '记口诀：“半圆挡豆平面朝棉线结，圆弧面卡住阿波小孔”。',
+        focusPos: [0.22, 0.92, 0],
+        explodeOffset: [0.25, 0.45, 0],
+      },
+      {
+        id: 'iso-abo',
+        name: '阿波浮漂（中通球漂）',
+        spec: '2B / 3B / 5B / 1.0号（看水流选吃铅）',
+        role: '主线从阿波中心圆孔穿过去！圆球形极其抗风浪，鱼吞饵时整个红橙阿波会瞬间“咻”地沉进水里。',
+        buyTip: '海面浪大选 3B~0.8 号，水流缓选轻号更灵敏。',
+        focusPos: [0.22, 0.45, 0],
+        explodeOffset: [0.35, 0.25, 0.2],
+      },
+      {
+        id: 'iso-subfloat',
+        name: '卡拉棒 + 水中漂（助沉乘流）',
+        spec: '橙色缓冲卡拉棒 + 匹配阿波的 -2B/-3B 水中漂',
+        role: '卡拉棒负责垫在阿波和转环之间防撞碎；水中漂表面有凹槽，能像降落伞一样兜住水流把钩饵带进鱼窝。',
+        buyTip: '口诀：阿波用 +3B 浮力，水中就配 -3B（或略小一档）来平衡！',
+        focusPos: [0.22, -0.2, 0],
+        explodeOffset: [0.38, -0.05, 0.2],
+      },
+      {
+        id: 'iso-hook',
+        name: '长碳子线 + 咬铅 + 千又钩',
+        spec: '1.5~2.5号碳素长子线（1.5~3米）+ B/2B小咬铅 + 千又1~2号钩',
+        role: '长子线让南极虾饵在海流里自然飘荡；夹在子线上的微小“咬铅”用来压稳饵料不被暗流吹浮起来。',
+        buyTip: '咬铅用手指或专用钳轻夹在子线上即可，别用牙齿咬伤碳线！',
+        focusPos: [0.3, -1.0, 0],
+        explodeOffset: [0.45, -0.45, 0.15],
+      },
+    ],
+  },
 };
 
 export type BaitId = 'sandworm' | 'shrimp' | 'squid' | 'dough';
@@ -348,7 +457,7 @@ export interface TackleItem {
   id: string;
   name: string;
   category: '必备主装备' | '海钓消耗品' | '护鱼与安全' | '舒适保鲜';
-  presets: GearKitId[];
+  presets: TacklePresetId[];
   whyNeed: string;
   tip: string;
   color: string;

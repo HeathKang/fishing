@@ -16,7 +16,7 @@ Guidelines for AI coding agents working in this repository.
 ## Rules
 1. **Keep `src/` platform-agnostic**: Never import cloud-vendor SDKs or hardcode deployment domains inside `src/`. Route external heavy assets (`.glb`, `.ktx2`, `.hdr`, `.mp4`) via `getAssetUrl()` in [src/config/assets.ts](src/config/assets.ts) (defaults to `/cdn/*`, configured via `VITE_ASSET_BASE_URL`), and control sub-paths via `VITE_BASE_PATH`.
 2. **Separate physics from rendering**: Keep calculations pure in `src/physics/` without React/WebGL dependencies, and update `src/physics/physics.test.ts` alongside formula changes.
-3. **R3F performance & UX**: Keep the 6 lesson scenes lazy-loaded in [src/App.tsx](src/App.tsx). Do not reallocate `TubeGeometry` inside `useFrame`—animate via refs and dispose geometries on change. Keep `LabelPin` `zIndexRange` below HUD buttons (`z-20`) and yield `CameraRig` immediately on user drag.
+3. **R3F performance & UX**: Keep the 7 lesson scenes lazy-loaded in [src/App.tsx](src/App.tsx). Do not reallocate `TubeGeometry` inside `useFrame`—animate via refs and dispose geometries on change. Keep `LabelPin` `zIndexRange` below HUD buttons (`z-20`) and yield `CameraRig` immediately on user drag.
 4. **State compatibility**: [src/store/useAppStore.ts](src/store/useAppStore.ts) persists to `localStorage` (`fishing-3d-guide-storage-v1`); keep backward-compatible defaults or bump the storage version if changing shape.
 
 ## Required Checks

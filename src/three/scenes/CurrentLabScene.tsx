@@ -324,6 +324,21 @@ export function CurrentLabScene() {
         />
       </group>
 
+      {/* Depth Ruler along left edge of water tank */}
+      <LabelPin position={[-2.28, 1.55, 0.9]} compact text="0m 水面" tone="sky" />
+      <LabelPin
+        position={[-2.32, 0, 0.9]}
+        compact
+        text={`${Math.round(waterDepthMeters / 2)}m`}
+        tone="sky"
+      />
+      <LabelPin
+        position={[-2.28, SEABED_Y + 0.08, 0.9]}
+        compact
+        text={`${waterDepthMeters}m 海底`}
+        tone="amber"
+      />
+
       {/* Rod Tip Bite Signal Tag */}
       <LabelPin
         position={[seaPhysics.rodTip[0] + 0.55, seaPhysics.rodTip[1] - 0.05, 0]}
@@ -332,7 +347,7 @@ export function CurrentLabScene() {
             ? '⚡ 竿尖连续轻颤！(黄鱼试探)'
             : seaBiteState === 'hooked'
             ? '🔥 竿尖重重下顿！(稳抬扬竿)'
-            : `夹角 ${seaPhysics.driftAngleDeg}° · 软竿稍`
+            : `夹角 ${seaPhysics.driftAngleDeg}° · 横飘约 ${seaPhysics.horizontalDriftMeters}m`
         }
         tone={seaBiteState !== 'idle' ? 'rose' : 'sky'}
       />

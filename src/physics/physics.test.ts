@@ -2,6 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { computeSeaRigPhysics } from './seaRigPhysics';
 import { computeFloatRigPhysics } from './floatRigPhysics';
 import { KNOT_METADATA, sampleKnotCurves, type KnotId } from './knotCurves';
+import {
+  getBeamHalfAngleRad,
+  sampleSeabed,
+  sampleSonarColumn,
+} from './sonarPhysics';
 
 describe('seaRigPhysics', () => {
   it('detects swept-away rig when current is strong and sinker is too light', () => {
@@ -21,6 +26,7 @@ describe('seaRigPhysics', () => {
     expect(res.isTouchBottom).toBe(false);
     expect(res.statusCode).toBe('swept_away');
     expect(res.recommendedSinkerMin).toBeGreaterThanOrEqual(120);
+    expect(res.horizontalDriftMeters).toBeGreaterThan(3);
   });
 
   it('reaches ideal bottom contact when sinker matches current and line is tight', () => {
@@ -118,5 +124,31 @@ describe('knotCurves', () => {
         expect(out.secondaryCurve.length).toBeGreaterThan(4);
       }
     }
+  });
+});
+
+describe('sonarPhysics', () => {
+  it('models wider acoustic cone at 83kHz than 200kHz', () => {
+    expect(getBeamHalfAngleRad(83)).toBeGreaterThan(getBeamHalfAngleRad(200));
+  });
+
+  it('distinguishes soft mud seabed from hard rock/wreck returns', () => {
+    const channelMud = sampleSeabed(20, 'croaker_channel');
+    const wreck = sampleSeabed(20, 'wreck_drop');
+    expect(wreck.hardness).toBeGreaterThan(channelMud.hardness);
+  });
+
+  it('produces slant-range fish arch geometry as boat passes over croaker channel', () => {
+    const overChannel = sampleSonarColumn({
+      boatX: 20.6,
+      scenario: 'croaker_channel',
+      freqKHz: 83,
+      sensitivity: 0.85,
+      showBaitBall: true,
+      showWeeds: true,
+      time: 0,
+    });
+    expect(overChannel.echoes.some((e) => e.kind === 'croaker')).toBe(true);
+    expect(overChannel.echoes.some((e) => e.kind === 'bottom')).toBe(true);
   });
 });

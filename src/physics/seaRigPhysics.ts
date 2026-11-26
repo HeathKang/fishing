@@ -52,6 +52,7 @@ export interface SeaRigResult {
   rigPoints: Vec3[];
   hooks: HookNodeResult[];
   driftAngleDeg: number;
+  horizontalDriftMeters: number;
   isTouchBottom: boolean;
   isSweptAway: boolean;
   snagRisk: 'low' | 'medium' | 'high';
@@ -204,6 +205,9 @@ export function computeSeaRigPhysics(params: SeaRigParams): SeaRigResult {
   const dx = sinkerX - waterEntryX;
   const dy = Math.max(0.2, WATER_SURFACE_Y - sinkerY);
   const driftAngleDeg = Math.round((Math.atan2(Math.abs(dx), dy) * 180) / Math.PI);
+  const horizontalDriftMeters = Number(
+    (Math.tan((driftAngleDeg * Math.PI) / 180) * clampedDepth * 0.45).toFixed(1)
+  );
 
   // Snag risk & diagnostic status
   let snagRisk: 'low' | 'medium' | 'high' = 'low';
@@ -248,6 +252,7 @@ export function computeSeaRigPhysics(params: SeaRigParams): SeaRigResult {
     rigPoints,
     hooks,
     driftAngleDeg,
+    horizontalDriftMeters,
     isTouchBottom,
     isSweptAway,
     snagRisk,

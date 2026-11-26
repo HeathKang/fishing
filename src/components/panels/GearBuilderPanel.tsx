@@ -17,20 +17,28 @@ export function GearBuilderPanel() {
 
   return (
     <div className="space-y-4 text-xs text-slate-600">
-      {/* Kit Switcher */}
+      {/* 5-Rig Kit Switcher */}
       <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1">
-        {(['boat', 'shore', 'tai'] as GearKitId[]).map((id) => (
+        {(
+          [
+            ['boat', '⛵ 船钓串钩'],
+            ['shore', '🪨 岸钓天平'],
+            ['lure', '🎯 路亚钓组'],
+            ['iso', '🌊 浮游矶钓'],
+            ['tai', '🎋 台钓对照'],
+          ] as [GearKitId, string][]
+        ).map(([id, label]) => (
           <button
             key={id}
             type="button"
             onClick={() => setActiveGearKit(id)}
-            className={`rounded-lg px-2 py-2 text-[11.5px] font-bold transition ${
+            className={`rounded-lg px-1.5 py-2 text-[11px] font-bold transition ${
               activeGearKit === id
                 ? 'bg-white text-sky-800 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            {id === 'boat' ? '⛵ 船钓黄鱼' : id === 'shore' ? '🪨 岸钓随缘' : '🎋 台钓对照'}
+            {label}
           </button>
         ))}
       </div>

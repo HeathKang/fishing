@@ -1,8 +1,8 @@
-import { Pause, Play, RotateCcw } from 'lucide-react';
+import { Compass, Pause, Play, RotateCcw } from 'lucide-react';
 import { KNOT_METADATA, sampleKnotCurves, type KnotId } from '../../physics/knotCurves';
 import { useAppStore } from '../../store/useAppStore';
 
-const KNOT_IDS: KnotId[] = ['alberto', 'clinch', 'dropper', 'snell'];
+const KNOT_IDS: KnotId[] = ['alberto', 'clinch', 'palomar', 'dropper', 'snell'];
 
 export function KnotStudioPanel() {
   const activeKnotId = useAppStore((s) => s.activeKnotId);
@@ -11,9 +11,18 @@ export function KnotStudioPanel() {
   const setActiveKnotId = useAppStore((s) => s.setActiveKnotId);
   const setKnotProgress = useAppStore((s) => s.setKnotProgress);
   const setKnotPlaying = useAppStore((s) => s.setKnotPlaying);
+  const setCameraPreset = useAppStore((s) => s.setCameraPreset);
 
   const meta = KNOT_METADATA[activeKnotId];
   const { activeStepIndex } = sampleKnotCurves(activeKnotId, knotProgress);
+  const currentStep = meta.steps[activeStepIndex];
+
+  const alignStepCamera = (stepIdx: number) => {
+    const cam = meta.steps[stepIdx]?.cameraPos;
+    if (cam) {
+      setCameraPreset(cam, [0, 0, 0]);
+    }
+  };
 
   return (
     <div className="space-y-4 text-xs text-slate-600">
@@ -91,7 +100,19 @@ export function KnotStudioPanel() {
 
       {/* Step Cards */}
       <div className="space-y-2">
-        <div className="font-bold text-slate-800">分步口诀（点击直接跳到该步）：</div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-bold text-slate-800">分步口诀（点击跳看该步）：</span>
+          {currentStep?.cameraPos && (
+            <button
+              type="button"
+              onClick={() => alignStepCamera(activeStepIndex)}
+              className="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-sky-50 px-2 py-1 text-[11px] font-bold text-sky-800 hover:bg-sky-100"
+            >
+              <Compass className="h-3 w-3" />
+              对齐当前步视角
+            </button>
+          )}
+        </div>
         {meta.steps.map((st, idx) => {
           const isCurrent = idx === activeStepIndex;
           return (
@@ -101,6 +122,7 @@ export function KnotStudioPanel() {
               onClick={() => {
                 setKnotPlaying(false);
                 setKnotProgress(Math.min(1, st.progressAt + 0.08));
+                alignStepCamera(idx);
               }}
               className={`w-full rounded-xl border p-2.5 text-left transition ${
                 isCurrent

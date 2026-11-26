@@ -1,5 +1,5 @@
 import { CheckSquare, Square, PackageCheck } from 'lucide-react';
-import { TACKLE_BOX_ITEMS, type GearKitId } from '../../data/fishingGuideData';
+import { TACKLE_BOX_ITEMS, type TacklePresetId } from '../../data/fishingGuideData';
 import { useAppStore } from '../../store/useAppStore';
 
 export function SeaTackleBoxPanel() {
@@ -17,7 +17,7 @@ export function SeaTackleBoxPanel() {
   const relevantItems = TACKLE_BOX_ITEMS.filter((i) => i.presets.includes(tacklePreset));
   const packedCount = relevantItems.filter((i) => checkedTackleIds.includes(i.id)).length;
 
-  const applyPreset = (preset: GearKitId) => {
+  const applyPreset = (preset: TacklePresetId) => {
     const ids = TACKLE_BOX_ITEMS.filter((i) => i.presets.includes(preset)).map((i) => i.id);
     applyTacklePresetChecklist(preset, ids);
   };
@@ -33,7 +33,7 @@ export function SeaTackleBoxPanel() {
               ['boat', '⛵ 船钓黄鱼'],
               ['shore', '🪨 岸钓随缘'],
               ['tai', '🎋 台钓'],
-            ] as [GearKitId, string][]
+            ] as [TacklePresetId, string][]
           ).map(([id, label]) => (
             <button
               key={id}

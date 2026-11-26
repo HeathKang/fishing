@@ -11,6 +11,9 @@ import {
   TeardropSinkerMesh,
   HookMesh,
   BobberMesh,
+  AboFloatMesh,
+  SubFloatMesh,
+  LureBaitClusterMesh,
 } from '../parts/SeaRigParts';
 import { DynamicTubeLine } from '../parts/DynamicTubeLine';
 import { LabelPin } from '../parts/LabelPin';
@@ -353,6 +356,267 @@ export function GearExplodedScene() {
             tone="amber"
             active={selectedGearPartId === pHooks.id}
             onClick={() => selectPart(pHooks.id, pHooks.focusPos)}
+          />
+        </group>
+      </group>
+    );
+  }
+
+  if (activeGearKit === 'lure') {
+    const [pRod, pReel, pLeader, pBaits] = kit.parts;
+    return (
+      <group ref={groupRef}>
+        <group
+          position={[
+            -0.95 + pRod.explodeOffset[0] * ex,
+            0.95 + pRod.explodeOffset[1] * ex,
+            pRod.explodeOffset[2] * ex,
+          ]}
+        >
+          <RodMesh
+            variant="lure"
+            length={2.2}
+            rotation={[0, 0, 0.24]}
+            highlighted={selectedGearPartId === pRod.id}
+            onClick={() => selectPart(pRod.id, pRod.focusPos)}
+          />
+          <LabelPin
+            position={[-0.2, 0.26, 0]}
+            text="1. 直柄路亚竿 (ML调)"
+            active={selectedGearPartId === pRod.id}
+            onClick={() => selectPart(pRod.id, pRod.focusPos)}
+          />
+        </group>
+
+        <group
+          position={[
+            -1.25 + pReel.explodeOffset[0] * ex,
+            0.55 + pReel.explodeOffset[1] * ex,
+            0.05 + pReel.explodeOffset[2] * ex,
+          ]}
+        >
+          <SpinningReelMesh
+            scale={1.2}
+            highlighted={selectedGearPartId === pReel.id}
+            onClick={() => selectPart(pReel.id, pReel.focusPos)}
+          />
+          <LabelPin
+            position={[0, -0.32, 0]}
+            text="2. 2500~3000 纺车轮"
+            active={selectedGearPartId === pReel.id}
+            onClick={() => selectPart(pReel.id, pReel.focusPos)}
+          />
+        </group>
+
+        <group
+          position={[
+            0.22 + pLeader.explodeOffset[0] * ex,
+            0.35 + pLeader.explodeOffset[1] * ex,
+            pLeader.explodeOffset[2] * ex,
+          ]}
+          onClick={(e) => {
+            e.stopPropagation();
+            selectPart(pLeader.id, pLeader.focusPos);
+          }}
+        >
+          <DynamicTubeLine
+            points={[
+              [0, 0.65, 0],
+              [0, 0.15, 0],
+            ]}
+            radius={0.016}
+            color="#10b981"
+          />
+          <DynamicTubeLine
+            points={[
+              [0, 0.15, 0],
+              [0, -0.25, 0],
+            ]}
+            radius={0.014}
+            color="#38bdf8"
+            opacity={0.8}
+          />
+          <SwivelSnapMesh
+            position={[0, -0.3, 0]}
+            scale={1.15}
+            highlighted={selectedGearPartId === pLeader.id}
+          />
+          <LabelPin
+            position={[0.45, 0.1, 0]}
+            text="3. PE线 + 碳前导 + 别针"
+            tone="teal"
+            active={selectedGearPartId === pLeader.id}
+            onClick={() => selectPart(pLeader.id, pLeader.focusPos)}
+          />
+        </group>
+
+        <group
+          position={[
+            0.22 + pBaits.explodeOffset[0] * ex,
+            -0.58 + pBaits.explodeOffset[1] * ex,
+            pBaits.explodeOffset[2] * ex,
+          ]}
+        >
+          <LureBaitClusterMesh
+            highlighted={selectedGearPartId === pBaits.id}
+            onClick={() => selectPart(pBaits.id, pBaits.focusPos)}
+          />
+          <LabelPin
+            position={[0.55, 0.0, 0]}
+            text="4. 米诺 / 铁板 / T尾软虫"
+            tone="amber"
+            active={selectedGearPartId === pBaits.id}
+            onClick={() => selectPart(pBaits.id, pBaits.focusPos)}
+          />
+        </group>
+      </group>
+    );
+  }
+
+  if (activeGearKit === 'iso') {
+    const [pRod, pStopper, pAbo, pSub, pHook] = kit.parts;
+    return (
+      <group ref={groupRef}>
+        <group
+          position={[
+            -1.0 + pRod.explodeOffset[0] * ex,
+            0.98 + pRod.explodeOffset[1] * ex,
+            pRod.explodeOffset[2] * ex,
+          ]}
+        >
+          <RodMesh
+            variant="iso"
+            length={2.55}
+            rotation={[0, 0, 0.25]}
+            highlighted={selectedGearPartId === pRod.id}
+            onClick={() => selectPart(pRod.id, pRod.focusPos)}
+          />
+          <SpinningReelMesh position={[-0.45, -0.32, 0.05]} scale={1.0} />
+          <LabelPin
+            position={[-0.15, 0.3, 0]}
+            text="1. 4.5~5.3m 矶钓竿 + 轮"
+            active={selectedGearPartId === pRod.id}
+            onClick={() => selectPart(pRod.id, pRod.focusPos)}
+          />
+        </group>
+
+        <group
+          position={[
+            0.22 + pStopper.explodeOffset[0] * ex,
+            0.92 + pStopper.explodeOffset[1] * ex,
+            pStopper.explodeOffset[2] * ex,
+          ]}
+          onClick={(e) => {
+            e.stopPropagation();
+            selectPart(pStopper.id, pStopper.focusPos);
+          }}
+        >
+          <DynamicTubeLine
+            points={[
+              [0, 0.35, 0],
+              [0, -0.15, 0],
+            ]}
+            radius={0.014}
+            color="#0284c7"
+          />
+          <mesh position={[0, 0.14, 0]}>
+            <sphereGeometry args={[0.032, 10, 10]} />
+            <meshStandardMaterial color="#ef4444" />
+          </mesh>
+          <mesh position={[0, 0.04, 0]}>
+            <sphereGeometry args={[0.036, 12, 10]} />
+            <meshStandardMaterial
+              color="#facc15"
+              emissive={selectedGearPartId === pStopper.id ? '#f59e0b' : '#000000'}
+              emissiveIntensity={0.4}
+            />
+          </mesh>
+          <LabelPin
+            position={[0.42, 0.1, 0]}
+            text="2. 棉线结 + 半圆挡豆"
+            active={selectedGearPartId === pStopper.id}
+            onClick={() => selectPart(pStopper.id, pStopper.focusPos)}
+          />
+        </group>
+
+        <group
+          position={[
+            0.22 + pAbo.explodeOffset[0] * ex,
+            0.45 + pAbo.explodeOffset[1] * ex,
+            pAbo.explodeOffset[2] * ex,
+          ]}
+        >
+          <AboFloatMesh
+            scale={1.35}
+            highlighted={selectedGearPartId === pAbo.id}
+            onClick={() => selectPart(pAbo.id, pAbo.focusPos)}
+          />
+          <LabelPin
+            position={[0.42, 0.05, 0]}
+            text="3. 阿波浮漂 (中通)"
+            tone="amber"
+            active={selectedGearPartId === pAbo.id}
+            onClick={() => selectPart(pAbo.id, pAbo.focusPos)}
+          />
+        </group>
+
+        <group
+          position={[
+            0.22 + pSub.explodeOffset[0] * ex,
+            -0.2 + pSub.explodeOffset[1] * ex,
+            pSub.explodeOffset[2] * ex,
+          ]}
+        >
+          <SubFloatMesh
+            scale={1.35}
+            highlighted={selectedGearPartId === pSub.id}
+            onClick={() => selectPart(pSub.id, pSub.focusPos)}
+          />
+          <SwivelSnapMesh position={[0, -0.22, 0]} scale={1.0} />
+          <LabelPin
+            position={[0.45, 0, 0]}
+            text="4. 卡拉棒 + 水中漂"
+            tone="teal"
+            active={selectedGearPartId === pSub.id}
+            onClick={() => selectPart(pSub.id, pSub.focusPos)}
+          />
+        </group>
+
+        <group
+          position={[
+            0.22 + pHook.explodeOffset[0] * ex,
+            -0.98 + pHook.explodeOffset[1] * ex,
+            pHook.explodeOffset[2] * ex,
+          ]}
+          onClick={(e) => {
+            e.stopPropagation();
+            selectPart(pHook.id, pHook.focusPos);
+          }}
+        >
+          <DynamicTubeLine
+            points={[
+              [0, 0.45, 0],
+              [0.06, -0.15, 0],
+            ]}
+            radius={0.012}
+            color="#38bdf8"
+            opacity={0.78}
+          />
+          {/* Small split-shot weight */}
+          <mesh position={[0.025, 0.16, 0]}>
+            <sphereGeometry args={[0.036, 12, 12]} />
+            <meshStandardMaterial color="#475569" metalness={0.7} />
+          </mesh>
+          <HookMesh
+            position={[0.06, -0.38, 0]}
+            scale={0.85}
+            highlighted={selectedGearPartId === pHook.id}
+          />
+          <LabelPin
+            position={[0.45, -0.1, 0]}
+            text="5. 长碳子线 + 咬铅 + 钩"
+            active={selectedGearPartId === pHook.id}
+            onClick={() => selectPart(pHook.id, pHook.focusPos)}
           />
         </group>
       </group>

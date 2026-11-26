@@ -2,12 +2,6 @@ import { lazy, Suspense } from 'react';
 import { AppShell } from './components/layout/AppShell';
 import { ThreeStage } from './three/ThreeStage';
 import { useAppStore } from './store/useAppStore';
-import { UnderwaterWorldPanel } from './components/panels/UnderwaterWorldPanel';
-import { GearBuilderPanel } from './components/panels/GearBuilderPanel';
-import { BaitGuidePanel } from './components/panels/BaitGuidePanel';
-import { CurrentLabPanel } from './components/panels/CurrentLabPanel';
-import { KnotStudioPanel } from './components/panels/KnotStudioPanel';
-import { SeaTackleBoxPanel } from './components/panels/SeaTackleBoxPanel';
 
 const UnderwaterWorldScene = lazy(() =>
   import('./three/scenes/UnderwaterWorldScene').then((m) => ({
@@ -39,6 +33,47 @@ const SeaTackleBoxScene = lazy(() =>
     default: m.SeaTackleBoxScene,
   }))
 );
+const SonarLabScene = lazy(() =>
+  import('./three/scenes/SonarLabScene').then((m) => ({
+    default: m.SonarLabScene,
+  }))
+);
+
+const UnderwaterWorldPanel = lazy(() =>
+  import('./components/panels/UnderwaterWorldPanel').then((m) => ({
+    default: m.UnderwaterWorldPanel,
+  }))
+);
+const GearBuilderPanel = lazy(() =>
+  import('./components/panels/GearBuilderPanel').then((m) => ({
+    default: m.GearBuilderPanel,
+  }))
+);
+const BaitGuidePanel = lazy(() =>
+  import('./components/panels/BaitGuidePanel').then((m) => ({
+    default: m.BaitGuidePanel,
+  }))
+);
+const CurrentLabPanel = lazy(() =>
+  import('./components/panels/CurrentLabPanel').then((m) => ({
+    default: m.CurrentLabPanel,
+  }))
+);
+const KnotStudioPanel = lazy(() =>
+  import('./components/panels/KnotStudioPanel').then((m) => ({
+    default: m.KnotStudioPanel,
+  }))
+);
+const SeaTackleBoxPanel = lazy(() =>
+  import('./components/panels/SeaTackleBoxPanel').then((m) => ({
+    default: m.SeaTackleBoxPanel,
+  }))
+);
+const SonarLabPanel = lazy(() =>
+  import('./components/panels/SonarLabPanel').then((m) => ({
+    default: m.SonarLabPanel,
+  }))
+);
 
 export function App() {
   const activeLesson = useAppStore((s) => s.activeLesson);
@@ -57,6 +92,8 @@ export function App() {
         return <KnotStudioScene />;
       case 'tackle-box':
         return <SeaTackleBoxScene />;
+      case 'sonar':
+        return <SonarLabScene />;
     }
   };
 
@@ -74,6 +111,8 @@ export function App() {
         return <KnotStudioPanel />;
       case 'tackle-box':
         return <SeaTackleBoxPanel />;
+      case 'sonar':
+        return <SonarLabPanel />;
     }
   };
 
@@ -84,7 +123,17 @@ export function App() {
           <Suspense fallback={null}>{renderScene()}</Suspense>
         </ThreeStage>
       }
-      panel={renderPanel()}
+      panel={
+        <Suspense
+          fallback={
+            <div className="py-10 text-center text-xs font-medium text-slate-400">
+              正在加载本课讲义与实验控件...
+            </div>
+          }
+        >
+          {renderPanel()}
+        </Suspense>
+      }
     />
   );
 }

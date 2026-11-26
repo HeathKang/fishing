@@ -34,10 +34,10 @@ export function KnotStudioScene() {
       </mesh>
 
       {/* Reference hardware depending on knot type */}
-      {activeKnotId === 'clinch' && (
+      {(activeKnotId === 'clinch' || activeKnotId === 'palomar') && (
         <group position={[1.05, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
           <SwivelSnapMesh scale={3.1} />
-          <LabelPin position={[0, -0.45, 0]} text="八字环 / 别针孔" tone="sky" />
+          <LabelPin position={[0, -0.45, 0]} text="八字环 / 路亚别针孔" tone="sky" />
         </group>
       )}
 

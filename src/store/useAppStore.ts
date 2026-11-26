@@ -1,9 +1,10 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { LessonId, GearKitId, BaitId } from '../data/fishingGuideData';
+import type { LessonId, GearKitId, TacklePresetId, BaitId } from '../data/fishingGuideData';
 import type { SeaFishingMode, SeaTerrainType, SeaBiteState } from '../physics/seaRigPhysics';
 import type { TaiBiteMode } from '../physics/floatRigPhysics';
 import type { KnotId } from '../physics/knotCurves';
+import type { SonarScenario, SonarFrequency } from '../physics/sonarPhysics';
 
 export interface CameraTargetPreset {
   position: [number, number, number];
@@ -20,7 +21,7 @@ interface AppState {
   // Lesson 1: Underwater World
   worldFocus: 'compare' | 'boat' | 'shore' | 'tai';
 
-  // Lesson 2: Gear Exploded
+  // Lesson 2: Gear Exploded (5 rigs)
   activeGearKit: GearKitId;
   explodeFactor: number;
   selectedGearPartId: string | null;
@@ -51,9 +52,17 @@ interface AppState {
   knotPlaying: boolean;
 
   // Lesson 6: Tackle Box
-  tacklePreset: GearKitId;
+  tacklePreset: TacklePresetId;
   selectedTackleId: string | null;
   checkedTackleIds: string[];
+
+  // Lesson 7: Fish Finder Sonar Simulator
+  sonarScenario: SonarScenario;
+  sonarFreqKHz: SonarFrequency;
+  sonarSensitivity: number;
+  sonarPlaying: boolean;
+  sonarShowBaitBall: boolean;
+  sonarShowWeeds: boolean;
 
   // Actions
   setActiveLesson: (id: LessonId) => void;
@@ -71,7 +80,16 @@ interface AppState {
   setBaitHookProgress: (val: number) => void;
 
   setLabTab: (tab: 'sea' | 'tai') => void;
-  setSeaParam: <K extends 'seaMode' | 'currentSpeed' | 'sinkerGrams' | 'waterDepthMeters' | 'terrain' | 'lineControl' | 'seaBiteState'>(
+  setSeaParam: <
+    K extends
+      | 'seaMode'
+      | 'currentSpeed'
+      | 'sinkerGrams'
+      | 'waterDepthMeters'
+      | 'terrain'
+      | 'lineControl'
+      | 'seaBiteState'
+  >(
     key: K,
     value: AppState[K]
   ) => void;
@@ -86,10 +104,23 @@ interface AppState {
   setKnotProgress: (val: number) => void;
   setKnotPlaying: (playing: boolean) => void;
 
-  setTacklePreset: (preset: GearKitId) => void;
+  setTacklePreset: (preset: TacklePresetId) => void;
   setSelectedTackleId: (id: string | null) => void;
   toggleCheckedTackle: (id: string) => void;
-  applyTacklePresetChecklist: (preset: GearKitId, itemIds: string[]) => void;
+  applyTacklePresetChecklist: (preset: TacklePresetId, itemIds: string[]) => void;
+
+  setSonarParam: <
+    K extends
+      | 'sonarScenario'
+      | 'sonarFreqKHz'
+      | 'sonarSensitivity'
+      | 'sonarPlaying'
+      | 'sonarShowBaitBall'
+      | 'sonarShowWeeds'
+  >(
+    key: K,
+    value: AppState[K]
+  ) => void;
 }
 
 export const LESSON_CAMERA_DEFAULTS: Record<
@@ -102,6 +133,15 @@ export const LESSON_CAMERA_DEFAULTS: Record<
   'current-lab': { position: [0.45, 1.45, 7.8], target: [0.0, 0.35, 0] },
   knots: { position: [0.0, 0.8, 4.5], target: [0, 0, 0] },
   'tackle-box': { position: [0.0, 4.2, 5.5], target: [0, 0.1, 0.1] },
+  sonar: { position: [0.0, 1.4, 7.2], target: [0, -0.1, 0] },
+};
+
+const KIT_FIRST_PART: Record<GearKitId, string> = {
+  boat: 'boat-rod',
+  shore: 'shore-rod',
+  lure: 'lure-rod',
+  iso: 'iso-rod',
+  tai: 'hand-rod',
 };
 
 export const useAppStore = create<AppState>()(
@@ -144,6 +184,13 @@ export const useAppStore = create<AppState>()(
       selectedTackleId: 'backup-sinkers',
       checkedTackleIds: ['backup-sinkers', 'ready-rigs', 'life-jacket', 'cooler'],
 
+      sonarScenario: 'croaker_channel',
+      sonarFreqKHz: 200,
+      sonarSensitivity: 0.82,
+      sonarPlaying: true,
+      sonarShowBaitBall: true,
+      sonarShowWeeds: true,
+
       setActiveLesson: (id) => {
         const def = LESSON_CAMERA_DEFAULTS[id];
         set((s) => ({
@@ -170,7 +217,10 @@ export const useAppStore = create<AppState>()(
       },
 
       setWorldFocus: (worldFocus) => {
-        const presetMap: Record<typeof worldFocus, { position: [number, number, number]; target: [number, number, number] }> = {
+        const presetMap: Record<
+          typeof worldFocus,
+          { position: [number, number, number]; target: [number, number, number] }
+        > = {
           compare: LESSON_CAMERA_DEFAULTS.underwater,
           boat: { position: [-2.1, 1.5, 4.8], target: [-2.0, -0.1, 0] },
           shore: { position: [0.0, 1.5, 4.8], target: [0.0, -0.1, 0] },
@@ -184,9 +234,10 @@ export const useAppStore = create<AppState>()(
       },
 
       setActiveGearKit: (activeGearKit) => {
-        const firstPart =
-          activeGearKit === 'boat' ? 'boat-rod' : activeGearKit === 'shore' ? 'shore-rod' : 'hand-rod';
-        set({ activeGearKit, selectedGearPartId: firstPart });
+        set({
+          activeGearKit,
+          selectedGearPartId: KIT_FIRST_PART[activeGearKit],
+        });
       },
       setExplodeFactor: (explodeFactor) => set({ explodeFactor }),
       setSelectedGearPartId: (selectedGearPartId) => set({ selectedGearPartId }),
@@ -201,7 +252,8 @@ export const useAppStore = create<AppState>()(
       triggerTaiBite: (taiBiteMode) =>
         set((s) => ({ taiBiteMode, taiBiteNonce: s.taiBiteNonce + 1 })),
 
-      setActiveKnotId: (activeKnotId) => set({ activeKnotId, knotProgress: 0.15, knotPlaying: true }),
+      setActiveKnotId: (activeKnotId) =>
+        set({ activeKnotId, knotProgress: 0.15, knotPlaying: true }),
       setKnotProgress: (knotProgress) => set({ knotProgress }),
       setKnotPlaying: (knotPlaying) => set({ knotPlaying }),
 
@@ -215,6 +267,8 @@ export const useAppStore = create<AppState>()(
         })),
       applyTacklePresetChecklist: (tacklePreset, itemIds) =>
         set({ tacklePreset, checkedTackleIds: itemIds }),
+
+      setSonarParam: (key, value) => set({ [key]: value } as Partial<AppState>),
     }),
     {
       name: 'fishing-3d-guide-storage-v1',

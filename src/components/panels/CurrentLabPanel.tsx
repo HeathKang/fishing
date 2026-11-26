@@ -259,6 +259,9 @@ export function CurrentLabPanel() {
               {seaPhysics.statusDetail}
             </p>
             <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-black/10 pt-2 text-[10.5px] font-semibold">
+              <span className="rounded-md bg-white/80 px-2 py-0.5 text-sky-900">
+                倾斜 {seaPhysics.driftAngleDeg}° · 横漂约 {seaPhysics.horizontalDriftMeters}m
+              </span>
               {seaPhysics.hooks.map((h) => (
                 <span
                   key={h.index}
@@ -266,7 +269,7 @@ export function CurrentLabPanel() {
                     h.inCroakerZone ? 'bg-amber-200/80 text-amber-950' : 'bg-white/70 text-slate-600'
                   }`}
                 >
-                  第{h.index}钩 离底{h.heightAboveBottomMeters}m {h.inCroakerZone ? '✓在黄鱼层' : ''}
+                  第{h.index}钩 离底{h.heightAboveBottomMeters}m {h.inCroakerZone ? '✓黄鱼层' : ''}
                 </span>
               ))}
             </div>

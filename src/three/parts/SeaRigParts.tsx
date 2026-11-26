@@ -14,7 +14,7 @@ export function RodMesh({
   position = [0, 0, 0],
   rotation = [0, 0, 0],
 }: HighlightProps & {
-  variant?: 'boat' | 'shore' | 'tai';
+  variant?: 'boat' | 'shore' | 'lure' | 'iso' | 'tai';
   length?: number;
   position?: [number, number, number];
   rotation?: [number, number, number];
@@ -22,8 +22,23 @@ export function RodMesh({
   const emissive = highlighted ? '#0284c7' : '#000000';
   const emissiveIntensity = highlighted ? 0.35 : 0;
   const bodyColor =
-    variant === 'boat' ? '#1e293b' : variant === 'shore' ? '#0f766e' : '#7c2d12';
-  const tipColor = variant === 'boat' ? '#f97316' : variant === 'shore' ? '#facc15' : '#ef4444';
+    variant === 'boat'
+      ? '#1e293b'
+      : variant === 'shore'
+      ? '#0f766e'
+      : variant === 'lure'
+      ? '#0369a1'
+      : variant === 'iso'
+      ? '#312e81'
+      : '#7c2d12';
+  const tipColor =
+    variant === 'boat'
+      ? '#f97316'
+      : variant === 'shore' || variant === 'iso'
+      ? '#facc15'
+      : variant === 'lure'
+      ? '#38bdf8'
+      : '#ef4444';
 
   return (
     <group
@@ -388,6 +403,168 @@ export function BobberMesh({
         <cylinderGeometry args={[0.008, 0.006, 0.24, 8]} />
         <meshStandardMaterial color="#1e293b" />
       </mesh>
+    </group>
+  );
+}
+
+export function AboFloatMesh({
+  position = [0, 0, 0],
+  scale = 1,
+  highlighted = false,
+  onClick,
+}: HighlightProps & { position?: [number, number, number]; scale?: number }) {
+  const emissive = highlighted ? '#0284c7' : '#000000';
+  return (
+    <group
+      position={position}
+      scale={scale}
+      onClick={(e) => {
+        if (onClick) {
+          e.stopPropagation();
+          onClick();
+        }
+      }}
+    >
+      {/* Bright orange upper dome */}
+      <mesh position={[0, 0.03, 0]} scale={[1, 1.18, 1]} castShadow>
+        <sphereGeometry args={[0.085, 18, 14]} />
+        <meshStandardMaterial
+          color="#f97316"
+          roughness={0.28}
+          emissive={emissive}
+          emissiveIntensity={highlighted ? 0.4 : 0}
+        />
+      </mesh>
+      {/* Yellow high-vis waist ring */}
+      <mesh position={[0, 0.075, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.068, 0.014, 8, 20]} />
+        <meshStandardMaterial color="#facc15" roughness={0.3} />
+      </mesh>
+      {/* Dark lower collar */}
+      <mesh position={[0, -0.075, 0]}>
+        <cylinderGeometry args={[0.04, 0.025, 0.06, 14]} />
+        <meshStandardMaterial color="#1e293b" />
+      </mesh>
+    </group>
+  );
+}
+
+export function SubFloatMesh({
+  position = [0, 0, 0],
+  scale = 1,
+  highlighted = false,
+  onClick,
+}: HighlightProps & { position?: [number, number, number]; scale?: number }) {
+  return (
+    <group
+      position={position}
+      scale={scale}
+      onClick={(e) => {
+        if (onClick) {
+          e.stopPropagation();
+          onClick();
+        }
+      }}
+    >
+      {/* Orange rubber cushion (Karabou) */}
+      <mesh position={[0, 0.14, 0]}>
+        <cylinderGeometry args={[0.022, 0.016, 0.065, 10]} />
+        <meshStandardMaterial color="#fb923c" />
+      </mesh>
+      {/* Inverted-cone current-catching sub-float */}
+      <mesh position={[0, 0, 0]} castShadow>
+        <cylinderGeometry args={[0.06, 0.032, 0.15, 14]} />
+        <meshStandardMaterial
+          color="#334155"
+          roughness={0.4}
+          emissive={highlighted ? '#0284c7' : '#000000'}
+          emissiveIntensity={highlighted ? 0.45 : 0}
+        />
+      </mesh>
+      <mesh position={[0, 0.04, 0]}>
+        <cylinderGeometry args={[0.064, 0.064, 0.022, 14]} />
+        <meshStandardMaterial color="#ef4444" />
+      </mesh>
+    </group>
+  );
+}
+
+export function LureBaitClusterMesh({
+  position = [0, 0, 0],
+  highlighted = false,
+  onClick,
+}: HighlightProps & { position?: [number, number, number] }) {
+  const emissive = highlighted ? '#0284c7' : '#000000';
+  const emissiveIntensity = highlighted ? 0.35 : 0;
+
+  return (
+    <group
+      position={position}
+      onClick={(e) => {
+        if (onClick) {
+          e.stopPropagation();
+          onClick();
+        }
+      }}
+    >
+      {/* 1. Minnow Hardbait with Diving Lip */}
+      <group position={[-0.25, 0.18, 0]}>
+        <mesh scale={[2.2, 0.72, 0.52]} castShadow>
+          <sphereGeometry args={[0.085, 16, 12]} />
+          <meshStandardMaterial
+            color="#0ea5e9"
+            metalness={0.45}
+            roughness={0.22}
+            emissive={emissive}
+            emissiveIntensity={emissiveIntensity}
+          />
+        </mesh>
+        {/* Translucent diving lip */}
+        <mesh position={[-0.22, -0.04, 0]} rotation={[0, 0, 0.55]}>
+          <boxGeometry args={[0.11, 0.016, 0.07]} />
+          <meshPhysicalMaterial color="#e0f2fe" transparent opacity={0.75} roughness={0.1} />
+        </mesh>
+        {/* Treble hook hints */}
+        <mesh position={[0.02, -0.09, 0]}>
+          <torusGeometry args={[0.03, 0.007, 6, 12]} />
+          <meshStandardMaterial color="#64748b" metalness={0.85} />
+        </mesh>
+      </group>
+
+      {/* 2. Metal Jig / Spoon */}
+      <group position={[0.25, 0.12, 0.12]} rotation={[0, 0, 0.25]}>
+        <mesh scale={[1.8, 0.55, 0.22]} castShadow>
+          <sphereGeometry args={[0.08, 14, 10]} />
+          <meshStandardMaterial
+            color="#cbd5e1"
+            metalness={0.92}
+            roughness={0.15}
+            emissive={emissive}
+            emissiveIntensity={emissiveIntensity}
+          />
+        </mesh>
+      </group>
+
+      {/* 3. Jighead + White T-Tail Soft Worm */}
+      <group position={[0.02, -0.22, -0.06]}>
+        <mesh position={[-0.14, 0, 0]} castShadow>
+          <sphereGeometry args={[0.055, 12, 12]} />
+          <meshStandardMaterial color="#f59e0b" metalness={0.4} roughness={0.35} />
+        </mesh>
+        <mesh position={[0.04, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[0.022, 0.042, 0.28, 12]} />
+          <meshStandardMaterial
+            color="#f8fafc"
+            roughness={0.4}
+            emissive={emissive}
+            emissiveIntensity={emissiveIntensity}
+          />
+        </mesh>
+        <mesh position={[0.21, -0.02, 0]} rotation={[0, 0, -0.4]}>
+          <boxGeometry args={[0.07, 0.09, 0.02]} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.4} />
+        </mesh>
+      </group>
     </group>
   );
 }
