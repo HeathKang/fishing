@@ -1,21 +1,21 @@
 # Out to Sea & Into Fishing (出海与入渔) — 3D Beginner Fishing Guide
 
-An interactive 3D beginner fishing tutorial inspired by [How It's Wired](https://how-its-wired.vercel.app/), built to visualize underwater rig physics, tackle selection, bait rigging, and essential knots.
+An interactive 3D beginner fishing workbench inspired by [Electronics 101](https://electronics-101-six.vercel.app/) and [How It's Wired](https://how-its-wired.vercel.app/), organized around **Orthogonal Principles × Target Species Presets** to visualize underwater rig physics, wire-leader anti-bite protection, sonar interpretation, bait rigging, and essential knots.
 
 > **Content Focus** (in-app UI & lessons are written in Simplified Chinese):
-> - **Primary**: Offshore boat fishing for yellow croaker (vertical drop-in, 15–30m depth, soft-tip boat rods, PE main line + carbon leader + 3-hook string rig + 60–250g teardrop sinkers).
-> - **Secondary**: Casual shore/breakwater casting (long surf/sea rods, anti-tangle booms, rocky bottom snag avoidance).
-> - **Contrast**: Light Tai-style freshwater float fishing (still-water bobber tuning vs. flowing seawater).
+> - **Primary**: Offshore boat fishing for yellow croaker (`船钓黄鱼`, vertical drop-in, 15–30m depth, soft-tip boat rods, PE main line + carbon leader + 3-hook string rig + 60–200g teardrop sinkers).
+> - **Night Marine**: Night boat fishing for silver hairtail (`夜钓带鱼`, mid-water 7–14m suspension, green submersible lure lamp, 7×7 steel wire anti-bite leader, glowing Tenya jig head + saury fillet).
+> - **Shore**: Casual shore/breakwater casting (`岸钓黑鲷`, rocky bottom snag avoidance, L-shaped anti-tangle booms).
+> - **Contrast**: Light Tai-style freshwater float fishing (`休闲台钓`, still-water 0.1g bobber tuning vs. flowing seawater).
 
-## Interactive 3D Lessons
+## Interactive 3D Modes (Orthogonal Architecture)
 
-1. **Lesson 01 · Underwater World**: Side-by-side 3D cross-sections of boat drop-in, shore cast, and still-water float fishing, highlighting currents and the bottom `0.5–2m` yellow croaker feeding band.
-2. **Lesson 02 · 5-Rig Tackle Lab & Exploded View**: Interactive 0–100% 3D exploded views for boat string rigs, shore anti-tangle booms, lure setups, iso float rigs, and Tai hand rods with click-to-focus part specs and buying tips.
-3. **Lesson 03 · Bait Guide & 3D Hook Threading**: Visual comparison and step-by-step 3D hooking animations for sandworms, fresh shrimp, squid strips, and dough bait.
-4. **Lesson 04 · Underwater Physics Lab**: Real-time simulation of tidal current speed, sinker weight (`20g–250g`), depth ruler, horizontal drift distance, terrain (sand vs. reef), jigging ("敲底逗鱼"), and rod-tip bite signals (plus a Tai float-tuning tab).
-5. **Lesson 05 · 3D Knot Studio**: Scrubbable 360° dual-color 3D animations with per-step camera alignment for the Alberto leader knot, improved clinch knot, Palomar knot, dropper loop, and snell hook knot.
-6. **Lesson 06 · 3D Offshore Tackle Box**: Interactive 3D deck showcase of 13 essential sea-fishing items with scene-based packing presets persisted in `localStorage`.
-7. **Lesson 07 · Fish Finder Sonar Simulator**: Split 3D underwater acoustic cone + live scrolling 2D fish-finder display demonstrating fish arches, baitfish clouds, seabed weeds, and hard reef vs. soft mud bottom echoes (`200kHz` vs `83kHz`).
+1. **Mode 01 · 3D Fishing Physics Workbench (`3D 垂钓物理工作台`)**: Combines 4 one-click target species presets (`croaker`, `hairtail`, `bream`, `tai`) with free orthogonal controls for water depth, current speed, sinker weight, terrain (`sand` / `rock` / `wreck`), day/night lighting, rig architecture, bait choice (including dough washout & wire-leader warnings), and toggleable **Sonar Overlay** projecting a 3D acoustic cone + pulsing wave rings over the live scrolling fish-finder screen.
+2. **Mode 02 · Components & Craft (`装备拆解与手艺工坊`)**:
+   - **6-Rig 3D Exploded View**: Smoothly interpolated 0–100% exploded assemblies with dashed blueprint guides for Boat String Rig, Night Hairtail Tenya + Steel Wire, Shore Anti-Tangle Boom, Lure Casting, Iso Abo Float, and Tai Hand Rod.
+   - **Bait Hooking & Current Washout**: 3D curve-sliding hook threading for sandworms, peeled shrimp, silver-skinned saury/squid, and dissolving dough plumes in flow.
+   - **3D Knot Studio**: Scrubbable dual-color 3D animations with a 60fps traveling directional cone and auto step-camera alignment for the Alberto, Clinch, Palomar, Dropper Loop, and Snell knots.
+3. **Mode 03 · Field Checklist & Tackle Box (`出海打包与安全清单`)**: Synced 14-item 3D deck tackle organizer filtered by target trip preset and persisted in `localStorage`.
 
 ## Tech Stack
 

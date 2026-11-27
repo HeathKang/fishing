@@ -13,6 +13,7 @@ export interface KnotCurveOutput {
   primaryCurve: Vec3[];
   secondaryCurve?: Vec3[];
   highlightPoint: Vec3;
+  guidePath: Vec3[];
   activeStepIndex: number;
 }
 
@@ -95,6 +96,25 @@ function stepFactor(progress: number, start: number, end: number): number {
 }
 
 /**
+ * Samples a smooth point along a polyline for animated directional traveler arrows.
+ */
+export function sampleGuidePoint(path: Vec3[], t01: number): { pos: Vec3; tangent: Vec3 } {
+  if (path.length === 0) return { pos: [0, 0, 0], tangent: [1, 0, 0] };
+  if (path.length === 1) return { pos: path[0], tangent: [1, 0, 0] };
+  const t = Math.max(0, Math.min(1, t01)) * (path.length - 1);
+  const idx = Math.min(path.length - 2, Math.floor(t));
+  const f = t - idx;
+  const a = path[idx];
+  const b = path[idx + 1];
+  const pos: Vec3 = [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)];
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const dz = b[2] - a[2];
+  const len = Math.hypot(dx, dy, dz) || 1;
+  return { pos, tangent: [dx / len, dy / len, dz / len] };
+}
+
+/**
  * Generates deterministic, smooth 3D control curves for each knot stage [0..1].
  */
 export function sampleKnotCurves(knotId: KnotId, progress: number): KnotCurveOutput {
@@ -155,7 +175,12 @@ export function sampleKnotCurves(knotId: KnotId, progress: number): KnotCurveOut
         ? [ringX - 0.22, -0.06, -0.12]
         : [ringX - 0.35, 0.08, 0.12];
 
-    return { primaryCurve: pts, highlightPoint, activeStepIndex };
+    return {
+      primaryCurve: pts,
+      highlightPoint,
+      guidePath: pts.slice(Math.max(0, pts.length - 5)),
+      activeStepIndex,
+    };
   }
 
   if (knotId === 'alberto') {
@@ -204,7 +229,13 @@ export function sampleKnotCurves(knotId: KnotId, progress: number): KnotCurveOut
         ? [-gap - 0.2, -0.2, 0.15]
         : [0, 0.12, 0.12];
 
-    return { primaryCurve, secondaryCurve, highlightPoint, activeStepIndex };
+    return {
+      primaryCurve,
+      secondaryCurve,
+      highlightPoint,
+      guidePath: activeStepIndex >= 2 ? secondaryCurve.slice(-5) : primaryCurve.slice(-5),
+      activeStepIndex,
+    };
   }
 
   if (knotId === 'dropper') {
@@ -261,7 +292,12 @@ export function sampleKnotCurves(knotId: KnotId, progress: number): KnotCurveOut
         ? [0, loopHeight * 0.7, 0.2]
         : [0, loopHeight * 0.5, 0.1];
 
-    return { primaryCurve: pts, highlightPoint, activeStepIndex };
+    return {
+      primaryCurve: pts,
+      highlightPoint,
+      guidePath: pts.slice(Math.max(0, pts.length - 6)),
+      activeStepIndex,
+    };
   }
 
   if (knotId === 'snell') {
@@ -301,7 +337,12 @@ export function sampleKnotCurves(knotId: KnotId, progress: number): KnotCurveOut
         ? [shankX + 0.65, -0.15, 0.12]
         : [shankX - 0.25, 0.09, 0.1];
 
-    return { primaryCurve: pts, highlightPoint, activeStepIndex };
+    return {
+      primaryCurve: pts,
+      highlightPoint,
+      guidePath: pts.slice(Math.max(0, pts.length - 5)),
+      activeStepIndex,
+    };
   }
 
   // palomar knot: doubled bight passes ring -> loose overhand knot -> loop passes over ring -> pull tight
@@ -338,5 +379,15 @@ export function sampleKnotCurves(knotId: KnotId, progress: number): KnotCurveOut
       ? [ringX + 0.1, -0.26, 0.2]
       : [ringX - 0.3, 0.05, 0.1];
 
-  return { primaryCurve, highlightPoint, activeStepIndex };
+  return {
+    primaryCurve,
+    highlightPoint,
+    guidePath: [
+      [0.25, 0.2, 0.15],
+      [ringX - 0.1, 0.08, 0.08],
+      [bightTipX, -0.15, 0.16],
+      [ringX - 0.12, -0.1, -0.08],
+    ],
+    activeStepIndex,
+  };
 }

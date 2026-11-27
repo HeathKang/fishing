@@ -1,7 +1,14 @@
 import { Suspense, type ReactNode } from 'react';
+import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
+import {
+  Environment,
+  Lightformer,
+  OrthographicCamera,
+  PerspectiveCamera,
+} from '@react-three/drei';
+import { Box, Eye, RotateCcw, Tag } from 'lucide-react';
 import { CameraRig } from './CameraRig';
-import { RotateCcw, Tag, MousePointerClick } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 
 interface ThreeStageProps {
@@ -11,73 +18,172 @@ interface ThreeStageProps {
 export function ThreeStage({ children }: ThreeStageProps) {
   const showLabels = useAppStore((s) => s.showLabels);
   const toggleShowLabels = useAppStore((s) => s.toggleShowLabels);
-  const resetLessonCamera = useAppStore((s) => s.resetLessonCamera);
+  const resetSceneCamera = useAppStore((s) => s.resetSceneCamera);
+  const camMode = useAppStore((s) => s.camMode);
+  const setCamMode = useAppStore((s) => s.setCamMode);
+  const activeMode = useAppStore((s) => s.activeMode);
+  const timeOfDay = useAppStore((s) => s.timeOfDay);
+
+  const isNight = activeMode === 'workbench' && timeOfDay === 'night';
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-[#f4f8fc] to-[#e6f0f8]">
+    <div
+      className={`relative h-full w-full overflow-hidden transition-colors duration-500 ${
+        isNight ? 'drafting-stage-night' : 'drafting-stage-day'
+      }`}
+    >
       <Canvas
-        shadows
+        shadows="variance"
         dpr={[1, 2]}
-        camera={{ position: [0.0, 1.85, 9.4], fov: 42, near: 0.1, far: 60 }}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
+        gl={{
+          antialias: true,
+          alpha: true,
+          powerPreference: 'high-performance',
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: isNight ? 0.98 : 1.05,
+        }}
+        onCreated={({ gl }) => {
+          gl.setClearColor(0x000000, 0);
+        }}
       >
-        <color attach="background" args={['#eef5fb']} />
-        <fog attach="fog" args={['#eef5fb', 15, 32]} />
-
-        <ambientLight intensity={0.55} />
-        <hemisphereLight intensity={0.85} color="#ffffff" groundColor="#bfd7ea" />
-        <directionalLight
-          position={[5, 9, 6]}
-          intensity={1.35}
-          castShadow
-          shadow-mapSize-width={1024}
-          shadow-mapSize-height={1024}
-          shadow-camera-near={1}
-          shadow-camera-far={24}
-          shadow-camera-left={-6}
-          shadow-camera-right={6}
-          shadow-camera-top={6}
-          shadow-camera-bottom={-6}
+        <OrthographicCamera
+          makeDefault={camMode === 'ortho'}
+          position={[5.4, 3.2, 8.6]}
+          zoom={82}
+          near={-30}
+          far={60}
         />
-        <directionalLight position={[-5, 4, -5]} intensity={0.45} color="#bae6fd" />
+        <PerspectiveCamera
+          makeDefault={camMode === 'persp'}
+          position={[5.4, 3.2, 8.6]}
+          fov={36}
+          near={0.1}
+          far={60}
+        />
 
-        {/* Subtle sea-blueprint floor grid */}
-        <gridHelper args={[24, 24, '#bfd6ea', '#dbe8f4']} position={[0, -2.15, 0]} />
+        {/* Procedural Studio Environment Reflections (no external HDR requests) */}
+        <Environment resolution={128} frames={1}>
+          <color attach="background" args={[isNight ? '#0e1d33' : '#f4ecd9']} />
+          <Lightformer
+            form="rect"
+            intensity={isNight ? 0.95 : 2.1}
+            color={isNight ? '#7ab5e8' : '#ffffff'}
+            scale={[10, 5, 1]}
+            position={[0, 8, 2]}
+            rotation={[Math.PI / 2, 0, 0]}
+          />
+          <Lightformer
+            form="rect"
+            intensity={isNight ? 0.5 : 1.15}
+            color={isNight ? '#24c493' : '#fff0d6'}
+            scale={[6, 6, 1]}
+            position={[-7, 2, 5]}
+            rotation={[0, Math.PI / 2.4, 0]}
+          />
+          <Lightformer
+            form="rect"
+            intensity={isNight ? 0.45 : 0.9}
+            color="#a9d7eb"
+            scale={[6, 5, 1]}
+            position={[7, 3, -4]}
+            rotation={[0, -Math.PI / 2.4, 0]}
+          />
+        </Environment>
+
+        {/* Three-point museum-grade studio rig */}
+        <ambientLight intensity={isNight ? 0.28 : 0.42} />
+        <hemisphereLight
+          intensity={isNight ? 0.42 : 0.68}
+          color={isNight ? '#6aa7db' : '#fffdf8'}
+          groundColor={isNight ? '#091525' : '#cfc2aa'}
+        />
+        <directionalLight
+          position={[6.2, 10.5, 6.8]}
+          intensity={isNight ? 0.72 : 1.48}
+          color={isNight ? '#b5d6ff' : '#fffaf0'}
+          castShadow
+          shadow-mapSize={[1024, 1024]}
+          shadow-camera-near={1}
+          shadow-camera-far={28}
+          shadow-camera-left={-7}
+          shadow-camera-right={7}
+          shadow-camera-top={7}
+          shadow-camera-bottom={-7}
+          shadow-bias={-0.0003}
+          shadow-radius={4}
+          shadow-blurSamples={8}
+        />
+        <directionalLight
+          position={[-5.5, 4.2, -5.0]}
+          intensity={isNight ? 0.38 : 0.52}
+          color={isNight ? '#2dd4bf' : '#c6e5f5'}
+        />
+
+        {/* Soft architectural VSM floor shadow catcher */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.72, 0]} receiveShadow>
+          <planeGeometry args={[28, 28]} />
+          <shadowMaterial transparent opacity={isNight ? 0.34 : 0.16} color="#17243b" />
+        </mesh>
 
         <Suspense fallback={null}>{children}</Suspense>
 
         <CameraRig />
       </Canvas>
 
-      {/* Top-right HUD quick tools */}
-      <div className="pointer-events-none absolute right-3 top-3 z-20 flex items-center gap-2">
+      {/* Top-right compact camera & label HUD buttons (moves to second row on narrow viewports to avoid top nav overlap) */}
+      <div className="pointer-events-none absolute right-2.5 top-14 z-20 flex flex-wrap items-center justify-end gap-1.5 lg:right-3 lg:top-3">
+        <button
+          type="button"
+          onClick={() => setCamMode(camMode === 'ortho' ? 'persp' : 'ortho')}
+          title="切换正交工程视图 / 透视视角"
+          className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-semibold shadow-sm backdrop-blur-md transition ${
+            isNight
+              ? 'border-sky-400/35 bg-slate-900/80 text-sky-100 hover:bg-slate-800/90'
+              : 'border-slate-300/80 bg-white/88 text-slate-800 hover:bg-white'
+          }`}
+        >
+          {camMode === 'ortho' ? (
+            <>
+              <Box className="h-3.5 w-3.5 text-teal-600" />
+              正交视图
+            </>
+          ) : (
+            <>
+              <Eye className="h-3.5 w-3.5 text-sky-600" />
+              透视视图
+            </>
+          )}
+        </button>
+
         <button
           type="button"
           onClick={toggleShowLabels}
-          className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-sm backdrop-blur-md transition ${
+          className={`pointer-events-auto inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-semibold shadow-sm backdrop-blur-md transition ${
             showLabels
-              ? 'border-sky-300 bg-white/90 text-sky-900 hover:bg-white'
-              : 'border-slate-300 bg-slate-100/85 text-slate-600 hover:bg-white'
+              ? isNight
+                ? 'border-teal-400/45 bg-teal-950/80 text-teal-100 hover:bg-teal-900/90'
+                : 'border-teal-500/40 bg-white/88 text-teal-900 hover:bg-white'
+              : isNight
+              ? 'border-slate-600 bg-slate-900/75 text-slate-400 hover:text-slate-200'
+              : 'border-slate-300/80 bg-slate-100/85 text-slate-500 hover:bg-white'
           }`}
         >
           <Tag className="h-3.5 w-3.5" />
-          {showLabels ? '3D 标签：开' : '3D 标签：关'}
+          {showLabels ? '标注: 开' : '标注: 关'}
         </button>
 
         <button
           type="button"
-          onClick={resetLessonCamera}
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur-md transition hover:border-sky-300 hover:bg-white hover:text-sky-800"
+          onClick={resetSceneCamera}
+          className={`pointer-events-auto inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-semibold shadow-sm backdrop-blur-md transition ${
+            isNight
+              ? 'border-slate-600 bg-slate-900/80 text-slate-200 hover:border-sky-400/60 hover:bg-slate-800'
+              : 'border-slate-300/80 bg-white/88 text-slate-700 hover:border-slate-400 hover:bg-white'
+          }`}
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          重置视角
+          复位
         </button>
-      </div>
-
-      {/* Bottom-left interaction hint */}
-      <div className="pointer-events-none absolute bottom-3 left-3 hidden items-center gap-1.5 rounded-full border border-sky-200/80 bg-white/85 px-3 py-1 text-[11px] font-medium text-slate-600 shadow-sm backdrop-blur-md sm:inline-flex">
-        <MousePointerClick className="h-3.5 w-3.5 text-sky-600" />
-        左键拖拽旋转 3D · 滚轮缩放 · 点击配件或标签聚焦详情
       </div>
     </div>
   );

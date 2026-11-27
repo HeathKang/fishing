@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AlertTriangle, Sparkles } from 'lucide-react';
+import { AlertTriangle, Check, Sparkles } from 'lucide-react';
 import { BAIT_GUIDE, type BaitId } from '../../data/fishingGuideData';
 import { useAppStore } from '../../store/useAppStore';
 
@@ -27,14 +27,13 @@ export function BaitGuidePanel() {
 
   const bait = BAIT_GUIDE.find((b) => b.id === activeBaitId) || BAIT_GUIDE[0];
 
-  // Auto animate softly when switching bait from 0 -> 1
   useEffect(() => {
     let raf = 0;
     let start: number | null = null;
     setBaitHookProgress(0.05);
     const tick = (ts: number) => {
       if (start === null) start = ts;
-      const p = Math.min(1, (ts - start) / 1400);
+      const p = Math.min(1, (ts - start) / 1300);
       setBaitHookProgress(p);
       if (p < 1) raf = requestAnimationFrame(tick);
     };
@@ -43,11 +42,11 @@ export function BaitGuidePanel() {
   }, [activeBaitId, setBaitHookProgress]);
 
   return (
-    <div className="space-y-4 text-xs text-slate-600">
+    <div className="space-y-3.5 text-xs text-slate-600">
       {/* 4 Bait Cards Grid */}
       <div>
-        <div className="mb-1.5 font-bold text-slate-800">选择饵料对比（3D 放大看挂钩方法）：</div>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="mb-1.5 font-bold text-slate-800">选择饵料对比（3D 放大看顺弯挂法）：</div>
+        <div className="grid grid-cols-2 gap-1.5">
           {BAIT_GUIDE.map((item) => {
             const active = item.id === activeBaitId;
             return (
@@ -55,16 +54,14 @@ export function BaitGuidePanel() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveBaitId(item.id as BaitId)}
-                className={`rounded-xl border p-2.5 text-left transition ${
+                className={`rounded-xl border p-2 text-left transition ${
                   active
-                    ? 'border-sky-500 bg-sky-50/90 shadow-xs'
-                    : 'border-slate-200 bg-white hover:border-sky-200'
+                    ? 'border-[#149895] bg-teal-50/85 shadow-xs ring-1 ring-[#149895]/20'
+                    : 'border-slate-200 bg-white hover:border-teal-300'
                 }`}
               >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="font-bold text-slate-900">{item.name.split('（')[0]}</span>
-                </div>
-                <div className="mt-0.5 text-[10.5px] font-semibold text-sky-700">
+                <div className="font-bold text-slate-900">{item.name.split('（')[0]}</div>
+                <div className="mt-0.5 truncate text-[10px] font-semibold text-[#149895]">
                   {item.sceneBadge}
                 </div>
               </button>
@@ -76,8 +73,10 @@ export function BaitGuidePanel() {
       {/* Hooking Progress Scrubber */}
       <div className="rounded-xl border border-slate-200 bg-slate-50/90 p-3">
         <div className="mb-1 flex items-center justify-between">
-          <span className="font-bold text-slate-800">3D 穿钩过程控制</span>
-          <span className="font-bold text-sky-700">{Math.round(baitHookProgress * 100)}%</span>
+          <span className="font-bold text-slate-800">3D 沿钩弯穿钩过程</span>
+          <span className="font-mono font-bold text-[#149895]">
+            {Math.round(baitHookProgress * 100)}%
+          </span>
         </div>
         <input
           type="range"
@@ -86,10 +85,10 @@ export function BaitGuidePanel() {
           step={0.01}
           value={baitHookProgress}
           onChange={(e) => setBaitHookProgress(Number(e.target.value))}
-          className="w-full accent-sky-600"
+          className="w-full accent-[#149895]"
         />
         <p className="mt-1 text-[11px] text-slate-500">
-          拖动滑块看饵料如何沿钩弯穿到钩柄上——重点看红色圆点：<strong>钩尖务必微露</strong>！
+          拖动滑块看饵料如何沿不锈钢钩弧套牢——务必确保<strong>钩尖锋利微露</strong>！
         </p>
       </div>
 
@@ -98,47 +97,46 @@ export function BaitGuidePanel() {
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="text-sm font-extrabold text-slate-900">{bait.name}</h3>
-            <div className="text-[11px] text-slate-500">适合目标鱼：{bait.targetFish}</div>
+            <p className="mt-0.5 text-[11px] font-semibold text-[#149895]">
+              {bait.nickname} · {bait.targetFish}
+            </p>
           </div>
-          <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10.5px] font-bold text-amber-900">
-            {bait.nickname}
-          </span>
         </div>
 
         <div className="space-y-1.5 rounded-lg bg-slate-50 p-2.5">
-          <ScoreBar label="腥味诱鱼力" score={bait.smellScore} color="bg-amber-500" />
-          <ScoreBar label="耐咬防盗饵" score={bait.durabilityScore} color="bg-emerald-500" />
+          <ScoreBar label="腥味诱鱼指数" score={bait.smellScore} color="bg-amber-500" />
+          <ScoreBar label="抗杂鱼/耐甩韧性" score={bait.durabilityScore} color="bg-[#149895]" />
         </div>
 
-        <div className="space-y-1 text-[11.5px] leading-relaxed">
-          <p>
-            <strong className="text-emerald-700">优点：</strong>
-            {bait.pros}
+        <div className="space-y-1.5 text-[11.5px] leading-relaxed">
+          <p className="flex gap-1.5">
+            <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+            <span>
+              <strong className="text-slate-800">为什么好用：</strong>
+              {bait.pros}
+            </span>
           </p>
-          <p>
-            <strong className="text-slate-700">短板：</strong>
+          <p className="text-slate-600">
+            <strong className="text-slate-800">主要局限：</strong>
             {bait.cons}
           </p>
         </div>
 
-        <div className="rounded-lg border border-sky-100 bg-sky-50/70 p-2.5">
-          <div className="flex items-center gap-1 font-bold text-sky-900">
-            <Sparkles className="h-3.5 w-3.5 text-sky-600" />
+        <div className="rounded-lg border border-teal-100 bg-teal-50/70 p-2.5">
+          <div className="mb-1.5 flex items-center gap-1 font-bold text-teal-950">
+            <Check className="h-3.5 w-3.5 text-teal-700" />
             {bait.hookMethodTitle}
           </div>
-          <ul className="mt-1.5 space-y-1 text-[11.5px] text-sky-950">
-            {bait.hookSteps.map((step, i) => (
-              <li key={i}>{step}</li>
+          <ul className="space-y-1 text-[11px] leading-relaxed text-teal-950">
+            {bait.hookSteps.map((st, idx) => (
+              <li key={idx}>{st}</li>
             ))}
           </ul>
         </div>
 
-        <div className="flex gap-1.5 rounded-lg border border-rose-200/80 bg-rose-50/80 p-2.5 text-[11.5px] text-rose-900">
+        <div className="flex items-start gap-1.5 rounded-lg bg-rose-50 p-2.5 text-[11px] font-semibold text-rose-900">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
-          <div>
-            <strong>常见踩坑：</strong>
-            {bait.avoidMistake}
-          </div>
+          <span>新手避坑：{bait.avoidMistake}</span>
         </div>
       </div>
     </div>
